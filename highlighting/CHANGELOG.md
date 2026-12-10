@@ -5,6 +5,9 @@
 * Renamed `DomainRegex` to `JsStyleRegExp`.
 * Renamed `DomainRegexMatch` to `JsStyleRegExpMatch`.
 * Renamed `HighlightV2` to `Highlight`.
+* Added `Highlight.registeredOnly()`, a highlighter that knows only the
+  languages registered with it, so a compiled program keeps only the
+  grammars it imports.
 
 # 0.9.0+11.8.0
 

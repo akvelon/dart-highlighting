@@ -15,6 +15,25 @@ import 'result.dart';
 import 'utils.dart';
 
 class Highlight {
+  /// Creates a highlighter that knows every built-in language, plus any
+  /// language registered with [registerLanguage].
+  ///
+  /// A program that calls this constructor, or uses the top-level
+  /// `highlight` instance, compiles in every built-in language.
+  Highlight() : _builtinLanguages = builtinLanguages;
+
+  /// Creates a highlighter that knows only the languages registered with
+  /// [registerLanguage].
+  ///
+  /// A program that uses only this constructor never references the
+  /// built-in language table, so an AOT or web build keeps only the
+  /// languages the program imports and registers.
+  ///
+  /// A sub-language that is not registered, such as CSS inside HTML,
+  /// is left as plain text.
+  Highlight.registeredOnly() : _builtinLanguages = const {};
+
+  final Map<String, Language> _builtinLanguages;
   final _languages = <String, Language>{};
 
   void registerLanguage(Language language, {String? id}) {
@@ -37,7 +56,7 @@ class Highlight {
     bool safeMode = true,
   }) {
     final emitter = Result();
-    final language = _languages[languageId] ?? builtinLanguages[languageId];
+    final language = _getLanguage(languageId);
 
     final md = compileLanguage(language!);
 
@@ -134,6 +153,8 @@ class Highlight {
       Result result;
       if (top.subLanguage.length > 1) {
         result = highlightAuto(modeBuffer, top.subLanguage);
+      } else if (_getLanguage(top.subLanguage.first) == null) {
+        result = justTextHighlightResult(modeBuffer);
       } else {
         result = highlight(
           top.subLanguage.first,
@@ -421,10 +442,10 @@ class Highlight {
     final plainText = justTextHighlightResult(code);
     try {
       final results = languageSubset
-          .where((e) => _languages[e] != null || builtinLanguages[e] != null)
+          .where((e) => _languages[e] != null || _builtinLanguages[e] != null)
           .where((e) =>
               _languages[e]?.disableAutodetect != true ||
-              builtinLanguages[e]?.disableAutodetect != true)
+              _builtinLanguages[e]?.disableAutodetect != true)
           .map((name) => highlight(name, code, false))
           .toList();
 
@@ -472,6 +493,6 @@ class Highlight {
   }
 
   Language? _getLanguage(String name) {
-    return _languages[name] ?? builtinLanguages[name];
+    return _languages[name] ?? _builtinLanguages[name];
   }
 }
