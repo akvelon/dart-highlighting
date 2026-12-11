@@ -28,6 +28,26 @@ void main() {
 }
 ```
 
+### Only the languages you register
+
+The top-level `highlight` knows every built-in language, so a program that
+uses it compiles in all of them. To keep only the grammars a program
+imports, create its own highlighter with `Highlight.registeredOnly()`:
+
+```dart
+import 'package:highlighting/highlighting.dart';
+import 'package:highlighting/languages/dart.dart';
+
+final highlighter = Highlight.registeredOnly()..registerLanguage(dart);
+
+void main() {
+  print(highlighter.parse('var a = 1;', languageId: dart.id).toHtml());
+}
+```
+
+A sub-language that is not registered, such as CSS inside HTML, is left as
+plain text.
+
 ## Versions and Migration
 
 The package uses its own version numbering in addition to that of HighlightJS.
